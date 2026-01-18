@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Admin Panel</title>
+<style>
+body{font-family:Arial;background:#f3f4f6;padding:20px}
+h2{margin-bottom:10px}
+input,button{padding:8px;margin:5px}
+table{width:100%;background:#fff;border-collapse:collapse}
+th,td{padding:10px;border-bottom:1px solid #ddd;text-align:center}
+button{cursor:pointer}
+.add{background:#2563eb;color:#fff}
+.edit{background:#f59e0b;color:#fff}
+.del{background:#dc2626;color:#fff}
+</style>
+</head>
+
+<body>
+<h2>Admin Panel</h2>
+
+<input id="name" placeholder="Name">
+<input id="price" type="number" placeholder="Price">
+<input id="stock" type="number" placeholder="Stock">
+
+<button class="add" onclick="add()">Add</button>
+
+<table>
+<thead>
+<tr><th>#</th><th>Name</th><th>Price</th><th>Stock</th><th>Action</th></tr>
+</thead>
+<tbody id="list"></tbody>
+</table>
+
+<script>
+let products = JSON.parse(localStorage.getItem("products")) || [
+  {name:"Smart Phone",price:250,stock:15},
+  {name:"Wireless Headset",price:80,stock:0},
+  {name:"Laptop",price:650,stock:6}
+];
+
+function save(){
+  localStorage.setItem("products", JSON.stringify(products));
+}
+
+function render(){
+  const list=document.getElementById("list");
+  list.innerHTML="";
+  products.forEach((p,i)=>{
+    list.innerHTML+=`
+      <tr>
+        <td>${i+1}</td>
+        <td>${p.name}</td>
+        <td>$${p.price}</td>
+        <td>${p.stock}</td>
+        <td>
+          <button class="edit" onclick="edit(${i})">Edit</button>
+          <button class="del" onclick="del(${i})">Delete</button>
+        </td>
+      </tr>`;
+  });
+  save();
+}
+
+function add(){
+  const name=nameInput.value;
+  const price=priceInput.value;
+  const stock=stockInput.value;
+  if(!name||!price)return alert("Fill fields");
+  products.push({name,price,stock});
+  render();
+  nameInput.value=priceInput.value=stockInput.value="";
+}
+
+function edit(i){
+  const p=products[i];
+  const name=prompt("Name",p.name);
+  const price=prompt("Price",p.price);
+  const stock=prompt("Stock",p.stock);
+  if(name!==null){
+    products[i]={name,price,stock};
+    render();
+  }
+}
+
+function del(i){
+  if(confirm("Delete?")){
+    products.splice(i,1);
+    render();
+  }
+}
+
+const nameInput=document.getElementById("name");
+const priceInput=document.getElementById("price");
+const stockInput=document.getElementById("stock");
+
+render();
+</script>
+</body>
+</html>
